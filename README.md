@@ -265,14 +265,6 @@ rag-document-analyzer/
 4. Push yapın (`git push origin feature/AmazingFeature`)
 5. Pull Request açın
 
-## 📄 Lisans
-
-MIT License
-
-## 📧 İletişim
-
-Sorularınız için issue açabilirsiniz.
-
 ---
 
 **Not**: Bu proje bir eğitim/hackathon projesi olarak geliştirilmiştir. Üretim kullanımı için ek güvenlik ve hata yönetimi önerilir.
