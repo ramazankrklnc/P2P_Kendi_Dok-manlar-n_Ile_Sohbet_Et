@@ -30,7 +30,7 @@ export function DocumentUploader({ onUpload, isUploading }: DocumentUploaderProp
     const files = Array.from(e.dataTransfer.files);
     const validFiles = files.filter((file) => isValidFileType(file));
 
-    setSelectedFiles((prev) => [...prev, ...validFiles]);
+    setSelectedFiles(validFiles);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
