@@ -17,11 +17,14 @@ function App() {
   useEffect(() => {
     const loadDocuments = async () => {
       setIsLoadingDocuments(true);
+
       try {
         const existingDocuments = await api.getDocuments();
+
         setDocuments(existingDocuments);
         setBackendConnected(true);
         setAppError(null);
+
         if (existingDocuments.length > 0) {
           setActiveTab('chat');
         }
@@ -44,9 +47,11 @@ function App() {
   const handleUpload = async (files: File[]) => {
     setIsUploading(true);
     setAppError(null);
+
     try {
       await api.uploadDocuments(files);
       const updatedDocuments = await api.getDocuments();
+
       setDocuments(updatedDocuments);
       setBackendConnected(true);
       setActiveTab('chat');
@@ -65,8 +70,10 @@ function App() {
         question: message,
         documentIds: documents.map((document) => document.id),
       });
+
       setBackendConnected(true);
       setAppError(null);
+
       return response;
     } catch (error) {
       setBackendConnected(false);
@@ -79,8 +86,10 @@ function App() {
     try {
       const documentIds = documents.map((doc) => doc.id);
       const result = await api.summarize({ documentIds });
+
       setBackendConnected(true);
       setAppError(null);
+
       return result.summary;
     } catch (error) {
       setBackendConnected(false);
@@ -92,6 +101,7 @@ function App() {
   const handleDeleteDocument = async (documentId: string) => {
     try {
       await api.deleteDocument(documentId);
+
       setDocuments((prev) => prev.filter((doc) => doc.id !== documentId));
       setBackendConnected(true);
       setAppError(null);
@@ -103,158 +113,146 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 dark:from-gray-950 dark:via-gray-900 dark:to-indigo-950">
-      {/* Header */}
-      <header className="border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900">
+      <header className="border-b border-slate-200 bg-white/90 backdrop-blur-xl shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                <Sparkles className="w-6 h-6 text-white" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                <Sparkles className="h-6 w-6 text-white" />
               </div>
+
               <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl font-bold tracking-tight text-slate-950">
                   RAG Document Analyzer
                 </h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-sm text-slate-500">
                   Yapay Zeka Destekli Doküman Analiz Sistemi
                 </p>
               </div>
             </div>
-            
-            <div className="flex items-center gap-2">
+
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium sm:inline-flex ${
+                backendConnected
+                  ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                  : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
+              }`}
+            >
               <span
-                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${
-                  backendConnected
-                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                    : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300'
+                className={`h-2 w-2 rounded-full ${
+                  backendConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    backendConnected ? 'bg-green-500 animate-pulse' : 'bg-amber-500'
-                  }`}
-                />
-                {backendConnected ? 'Backend bağlı' : 'Backend bekleniyor'}
-              </span>
-            </div>
+              />
+              {backendConnected ? 'Backend bağlı' : 'Backend bekleniyor'}
+            </span>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {appError && (
-          <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
-            {appError}
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            Backend bağlantısı kurulamadı. Lütfen backend servisini başlatın.
           </div>
         )}
 
-        {/* Tab Navigation */}
-        <div className="flex gap-2 mb-8 bg-white dark:bg-gray-900 p-1.5 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 w-fit mx-auto sm:mx-0">
+        <div className="mb-8 flex w-fit gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
           <button
             onClick={() => setActiveTab('upload')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all duration-200 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
               activeTab === 'upload'
-                ? 'bg-indigo-600 text-white shadow-md'
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <LayoutDashboard className="w-5 h-5" />
+            <LayoutDashboard className="h-5 w-5" />
             <span>Doküman Yükle</span>
           </button>
+
           <button
             onClick={() => setActiveTab('chat')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-all duration-200 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
               activeTab === 'chat'
-                ? 'bg-indigo-600 text-white shadow-md'
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-5 h-5" />
+            <Sparkles className="h-5 w-5" />
             <span>Chat & Analiz</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column */}
-          <div className="lg:col-span-1 space-y-6">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-1">
             {activeTab === 'upload' ? (
               <>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                    <Layout className="w-5 h-5 text-indigo-500" />
+                <section>
+                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-950">
+                    <Layout className="h-5 w-5 text-indigo-500" />
                     Doküman Yükle
                   </h2>
-                  <DocumentUploader onUpload={handleUpload} isUploading={isUploading} />
-                </div>
 
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-indigo-500" />
+                  <DocumentUploader onUpload={handleUpload} isUploading={isUploading} />
+                </section>
+
+                <section>
+                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-950">
+                    <FileText className="h-5 w-5 text-indigo-500" />
                     Yükleme Durumu
                   </h2>
+
                   {isLoadingDocuments && (
-                    <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+                    <p className="mb-3 text-sm text-slate-500">
                       Mevcut dokümanlar yükleniyor...
                     </p>
                   )}
-                  <DocumentList 
-                    documents={documents} 
-                    onDelete={handleDeleteDocument}
-                  />
-                </div>
+
+                  <DocumentList documents={documents} onDelete={handleDeleteDocument} />
+                </section>
               </>
             ) : (
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-indigo-500" />
+              <section>
+                <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-950">
+                  <FileText className="h-5 w-5 text-indigo-500" />
                   Yüklenen Dokümanlar
                 </h2>
+
                 {isLoadingDocuments && (
-                  <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mb-3 text-sm text-slate-500">
                     Mevcut dokümanlar yükleniyor...
                   </p>
                 )}
-                <DocumentList 
-                  documents={documents} 
-                  onDelete={handleDeleteDocument}
-                />
-              </div>
+
+                <DocumentList documents={documents} onDelete={handleDeleteDocument} />
+              </section>
             )}
 
-            {/* RAG Info Card */}
-            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-xl p-4 border border-indigo-200 dark:border-indigo-800">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-500" />
+            <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-950">
+                <Sparkles className="h-4 w-4 text-indigo-500" />
                 RAG Pipeline
               </h3>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-xs font-medium text-indigo-600 dark:text-indigo-400">1</span>
-                  <span>Doküman Metne Çevirme</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-xs font-medium text-indigo-600 dark:text-indigo-400">2</span>
-                  <span>Chunking (Parçalama)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-xs font-medium text-indigo-600 dark:text-indigo-400">3</span>
-                  <span>Embedding Oluşturma</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-xs font-medium text-indigo-600 dark:text-indigo-400">4</span>
-                  <span>Vektör DB Kayıt</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center text-xs font-medium text-indigo-600 dark:text-indigo-400">5</span>
-                  <span>Retrieval & LLM Cevap</span>
-                </div>
+
+              <div className="space-y-2 text-sm text-slate-600">
+                {[
+                  'Doküman Metne Çevirme',
+                  'Chunking (Parçalama)',
+                  'Embedding Oluşturma',
+                  'Vektör DB Kayıt',
+                  'Retrieval & LLM Cevap',
+                ].map((step, index) => (
+                  <div key={step} className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-xs font-medium text-indigo-600">
+                      {index + 1}
+                    </span>
+                    <span>{step}</span>
+                  </div>
+                ))}
               </div>
-            </div>
+            </section>
           </div>
 
-          {/* Right Column - Chat */}
           <div className="lg:col-span-2">
             <div className="h-[calc(100vh-12rem)] min-h-[600px]">
               <ChatInterface
@@ -267,18 +265,14 @@ function App() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-200 dark:border-gray-800 mt-16 bg-white/50 dark:bg-gray-950/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              <span className="font-medium text-gray-900 dark:text-white">RAG Document Analyzer</span>
-              {' '}— Doküman tabanlı AI asistanı
-            </div>
-            <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-              <span>Powered by LLM + Vector DB</span>
-            </div>
+      <footer className="mt-16 border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+          <div>
+            <span className="font-medium text-slate-950">RAG Document Analyzer</span>
+            {' '}— Doküman tabanlı AI asistanı
           </div>
+
+          <div>Powered by LLM + Vector DB</div>
         </div>
       </footer>
     </div>

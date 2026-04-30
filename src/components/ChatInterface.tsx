@@ -26,6 +26,7 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!input.trim() || isLoading) return;
 
     const userMessage: Message = {
@@ -35,13 +36,13 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
       timestamp: new Date().toISOString(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
       const response = await onSendMessage(input);
-      
+
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
@@ -50,7 +51,7 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         sources: response.sources,
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       const errorMessage: Message = {
         id: `error-${Date.now()}`,
@@ -58,14 +59,15 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         content: 'Bir hata oluştu. Lütfen tekrar deneyin.',
         timestamp: new Date().toISOString(),
       };
-      setMessages(prev => [...prev, errorMessage]);
+
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleSummarize = async () => {
-    if (isSummarizing) return;
+    if (isSummarizing || !onSummarize) return;
 
     const summaryMessage: Message = {
       id: `summary-init-${Date.now()}`,
@@ -74,12 +76,12 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
       timestamp: new Date().toISOString(),
     };
 
-    setMessages(prev => [...prev, summaryMessage]);
+    setMessages((prev) => [...prev, summaryMessage]);
     setIsSummarizing(true);
 
     try {
-      const summary = await onSummarize!();
-      
+      const summary = await onSummarize();
+
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
@@ -87,7 +89,7 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         timestamp: new Date().toISOString(),
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       const errorMessage: Message = {
         id: `error-${Date.now()}`,
@@ -95,7 +97,8 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         content: 'Özet oluşturulurken bir hata oluştu.',
         timestamp: new Date().toISOString(),
       };
-      setMessages(prev => [...prev, errorMessage]);
+
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsSummarizing(false);
     }
@@ -109,7 +112,7 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         return (
           <pre
             key={`code-${index}`}
-            className="my-3 overflow-x-auto rounded-lg bg-gray-200/70 px-3 py-2 text-sm dark:bg-gray-950"
+            className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
           >
             <code>{segment.trim()}</code>
           </pre>
@@ -138,30 +141,33 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
   };
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-      {/* Chat Header */}
-      <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-indigo-500" />
-          <h3 className="font-medium text-gray-700 dark:text-gray-300">
-            RAG Asistanı
-          </h3>
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-50">
+            <Sparkles className="h-5 w-5 text-indigo-600" />
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-slate-950">RAG Asistanı</h3>
+            <p className="text-xs text-slate-500">Dokümanlarınıza göre cevap üretir</p>
+          </div>
         </div>
-        
+
         {onSummarize && hasDocuments && (
           <button
             onClick={handleSummarize}
             disabled={isSummarizing}
-            className="px-3 py-1.5 text-sm bg-indigo-100 dark:bg-indigo-900/30 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSummarizing ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Özetleniyor...
               </>
             ) : (
               <>
-                <FileText className="w-4 h-4" />
+                <FileText className="h-4 w-4" />
                 Özetle
               </>
             )}
@@ -169,40 +175,45 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
         )}
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/70 p-5">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center px-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center mb-4">
-              <Sparkles className="w-8 h-8 text-indigo-500" />
+          <div className="flex h-full flex-col items-center justify-center px-4 text-center">
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-50 to-purple-50 shadow-sm ring-1 ring-indigo-100">
+              <Sparkles className="h-8 w-8 text-indigo-600" />
             </div>
-            <h4 className="text-lg font-medium text-gray-800 dark:text-gray-200 mb-1">
+
+            <h4 className="mb-2 text-xl font-semibold text-slate-950">
               Dokümanlarınızla Sohbet Edin
             </h4>
-            <p className="text-gray-500 dark:text-gray-400 max-w-md">
-              Yüklediğiniz dokümanlar hakkında sorular sorabilir, özet alabilir veya bilgi çıkarımı yapabilirsiniz.
+
+            <p className="max-w-md text-sm leading-6 text-slate-500">
+              Yüklediğiniz dokümanlar hakkında sorular sorabilir, özet alabilir veya bilgi
+              çıkarımı yapabilirsiniz.
             </p>
-            
+
             {!hasDocuments && (
-              <p className="text-sm text-amber-600 dark:text-amber-400 mt-3 flex items-center gap-1">
-                <Clock className="w-4 h-4" />
+              <p className="mt-4 flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700 ring-1 ring-amber-200">
+                <Clock className="h-4 w-4" />
                 Önce doküman yüklemelisiniz
               </p>
             )}
-            
+
             {hasDocuments && (
-              <div className="mt-4 space-y-2">
-                <p className="text-sm text-gray-400 dark:text-gray-500">Örnek sorular:</p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {['Dokümanlardaki ana konular neler?', 'Farkları neler?', 'Temel özet'].map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      onClick={() => setInput(suggestion)}
-                      className="px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-900 hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg transition-colors"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
+              <div className="mt-6 space-y-3">
+                <p className="text-sm font-medium text-slate-400">Örnek sorular</p>
+
+                <div className="flex flex-wrap justify-center gap-2">
+                  {['Dokümanlardaki ana konular neler?', 'Farkları neler?', 'Temel özet'].map(
+                    (suggestion) => (
+                      <button
+                        key={suggestion}
+                        onClick={() => setInput(suggestion)}
+                        className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        {suggestion}
+                      </button>
+                    ),
+                  )}
                 </div>
               </div>
             )}
@@ -214,56 +225,60 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] ${
+                className={`max-w-[85%] px-4 py-3 shadow-sm ${
                   message.role === 'user'
-                    ? 'bg-indigo-600 text-white rounded-2xl rounded-br-md'
-                    : 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 rounded-2xl rounded-bl-md'
-                } px-4 py-3`}
+                    ? 'rounded-2xl rounded-br-md bg-indigo-600 text-white'
+                    : 'rounded-2xl rounded-bl-md border border-slate-200 bg-white text-slate-800'
+                }`}
               >
                 {message.role === 'assistant' ? (
-                  <div className="space-y-3">
-                    {renderMessageContent(message.content)}
-                  </div>
+                  <div className="space-y-3">{renderMessageContent(message.content)}</div>
                 ) : (
                   <p className="whitespace-pre-wrap break-words">{message.content}</p>
                 )}
-                
+
                 {message.sources && message.sources.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                  <div className="mt-3 border-t border-slate-200 pt-3">
                     <button
                       onClick={() => setSelectedSources(message.sources ?? null)}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center gap-1"
+                      className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
                     >
-                      <FileText className="w-3 h-3" />
+                      <FileText className="h-3 w-3" />
                       {message.sources.length} kaynağı göster
                     </button>
                   </div>
                 )}
-                
-                <div className={`mt-2 text-xs ${message.role === 'user' ? 'text-indigo-200' : 'text-gray-500 dark:text-gray-400'}`}>
-                  {new Date(message.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+
+                <div
+                  className={`mt-2 text-xs ${
+                    message.role === 'user' ? 'text-indigo-100' : 'text-slate-400'
+                  }`}
+                >
+                  {new Date(message.timestamp).toLocaleTimeString('tr-TR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </div>
               </div>
             </div>
           ))
         )}
-        
+
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-gray-100 dark:bg-gray-900 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-gray-500" />
-              <span className="text-gray-500 dark:text-gray-400 text-sm">Yanıt oluşturuluyor...</span>
+            <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-500" />
+              <span className="text-sm text-slate-500">Yanıt oluşturuluyor...</span>
             </div>
           </div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="p-4 border-t border-gray-200 dark:border-gray-700">
+      <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-white p-4">
         <div className="flex gap-2">
-          <div className="flex-1 relative">
+          <div className="relative flex-1">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -271,61 +286,60 @@ export function ChatInterface({ onSendMessage, onSummarize, hasDocuments }: Chat
               placeholder={!hasDocuments ? 'Önce doküman yükleyin...' : 'Sorunuzu yazın...'}
               disabled={!hasDocuments || isLoading}
               rows={1}
-              className="w-full px-4 py-2.5 bg-gray-100 dark:bg-gray-900 text-white placeholder-gray-400 border-0 rounded-xl resize-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ minHeight: '44px', maxHeight: '120px' }}
+              className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ minHeight: '48px', maxHeight: '120px' }}
             />
           </div>
+
           <button
             type="submit"
             disabled={!input.trim() || isLoading || !hasDocuments}
-            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white rounded-xl transition-colors flex items-center gap-2"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <Send className="w-5 h-5" />
-            )}
+            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           </button>
         </div>
       </form>
 
-      {/* Sources Modal */}
       {selectedSources && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedSources(null);
             }
           }}
         >
-          <div className="max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl dark:bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
-              <h3 className="font-medium text-gray-700 dark:text-gray-300">Kaynaklar</h3>
-              <button onClick={() => setSelectedSources(null)}>
-                <X className="w-5 h-5 text-gray-500" />
+          <div className="max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+              <h3 className="font-semibold text-slate-950">Kaynaklar</h3>
+
+              <button
+                onClick={() => setSelectedSources(null)}
+                className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="max-h-[60vh] space-y-3 overflow-y-auto p-4">
+
+            <div className="max-h-[60vh] space-y-3 overflow-y-auto bg-slate-50/70 p-4">
               {selectedSources.map((source, index) => (
                 <div
                   key={`${source.documentId}-${source.chunkIndex}-${index}`}
-                  className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-medium text-gray-900 dark:text-white">
-                        {source.documentName}
-                      </p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
-                        Chunk #{source.chunkIndex + 1}
-                      </p>
+                      <p className="font-medium text-slate-950">{source.documentName}</p>
+                      <p className="text-sm text-slate-500">Chunk #{source.chunkIndex + 1}</p>
                     </div>
-                    <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+
+                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-100">
                       Benzerlik %{Math.max(0, Math.round(source.similarity * 100))}
                     </span>
                   </div>
-                  <p className="mt-3 whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">
+
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
                     {source.content}
                   </p>
                 </div>

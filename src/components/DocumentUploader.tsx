@@ -14,6 +14,7 @@ export function DocumentUploader({ onUpload, isUploading }: DocumentUploaderProp
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
     if (e.type === 'dragenter' || e.type === 'dragover') {
       setDragActive(true);
     } else if (e.type === 'dragleave') {
@@ -25,59 +26,75 @@ export function DocumentUploader({ onUpload, isUploading }: DocumentUploaderProp
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     const files = Array.from(e.dataTransfer.files);
-    const validFiles = files.filter(file => isValidFileType(file));
-    setSelectedFiles(prev => [...prev, ...validFiles]);
+    const validFiles = files.filter((file) => isValidFileType(file));
+
+    setSelectedFiles((prev) => [...prev, ...validFiles]);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
+
     const files = Array.from(e.target.files || []);
-    const validFiles = files.filter(file => isValidFileType(file));
-    setSelectedFiles(prev => [...prev, ...validFiles]);
+    const validFiles = files.filter((file) => isValidFileType(file));
+
+    setSelectedFiles((prev) => [...prev, ...validFiles]);
   };
 
   const isValidFileType = (file: File) => {
     const validExtensions = ['.txt', '.pdf', '.doc', '.docx'];
-    return validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+
+    return validExtensions.some((ext) => file.name.toLowerCase().endsWith(ext));
   };
 
   const getFileIcon = (file: File) => {
-    if (file.name.endsWith('.pdf')) return <FileText className="text-red-500" />;
-    if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) return <File className="text-blue-500" />;
-    return <FileText className="text-gray-500" />;
+    if (file.name.endsWith('.pdf')) {
+      return <FileText className="h-5 w-5 text-red-500" />;
+    }
+
+    if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+      return <File className="h-5 w-5 text-blue-500" />;
+    }
+
+    return <FileText className="h-5 w-5 text-slate-400" />;
   };
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   };
 
   const removeFile = (index: number) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleUpload = async () => {
     if (selectedFiles.length === 0) return;
+
     await onUpload(selectedFiles);
+
     setSelectedFiles([]);
+
     if (inputRef.current) {
       inputRef.current.value = '';
     }
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className="w-full">
       <div
-        className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 cursor-pointer
-          ${dragActive 
-            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30' 
-            : 'border-gray-300 dark:border-gray-700 hover:border-indigo-400 dark:hover:border-indigo-600'
-          }`}
+        className={`group relative overflow-hidden rounded-3xl border-2 border-dashed bg-white p-10 text-center shadow-sm transition-all duration-300 cursor-pointer
+        ${
+          dragActive
+            ? 'border-indigo-400 bg-indigo-50 shadow-lg shadow-indigo-100'
+            : 'border-slate-200 hover:border-indigo-300 hover:shadow-md'
+        }`}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -92,69 +109,105 @@ export function DocumentUploader({ onUpload, isUploading }: DocumentUploaderProp
           onChange={handleChange}
           className="hidden"
         />
-        
-        <div className="flex flex-col items-center gap-3">
-          <Upload className="w-12 h-12 text-gray-400" />
-          <div>
-            <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
-              Dosyaları buraya sürükleyin veya tıklayın
-            </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              TXT, PDF, DOC, DOCX formatında dosyalar yükleyebilirsiniz
-            </p>
+
+        <div className="flex flex-col items-center">
+          <div
+            className={`mb-5 flex h-20 w-20 items-center justify-center rounded-3xl transition-all duration-300
+            ${
+              dragActive
+                ? 'bg-indigo-100 scale-105'
+                : 'bg-slate-100 group-hover:bg-indigo-50'
+            }`}
+          >
+            <Upload
+              className={`h-10 w-10 transition-colors duration-300
+              ${
+                dragActive
+                  ? 'text-indigo-600'
+                  : 'text-slate-400 group-hover:text-indigo-500'
+              }`}
+            />
+          </div>
+
+          <h3 className="text-xl font-semibold text-slate-900">
+            Dosyaları yükleyin
+          </h3>
+
+          <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+            Dosyaları buraya sürükleyip bırakın veya bilgisayarınızdan seçin.
+          </p>
+
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {['TXT', 'PDF', 'DOC', 'DOCX'].map((type) => (
+              <span
+                key={type}
+                className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
+              >
+                {type}
+              </span>
+            ))}
           </div>
         </div>
       </div>
 
       {selectedFiles.length > 0 && (
-        <div className="mt-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-            <h3 className="font-medium text-gray-700 dark:text-gray-300">
+        <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
+            <h3 className="font-semibold text-slate-900">
               Yüklenecek Dosyalar ({selectedFiles.length})
             </h3>
           </div>
-          
-          <div className="divide-y divide-gray-200 dark:divide-gray-700">
+
+          <div className="divide-y divide-slate-100">
             {selectedFiles.map((file, index) => (
-              <div key={index} className="px-4 py-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
+              <div
+                key={index}
+                className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-slate-50"
+              >
                 <div className="flex items-center gap-3">
-                  {getFileIcon(file)}
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100">
+                    {getFileIcon(file)}
+                  </div>
+
                   <div>
-                    <p className="font-medium text-gray-800 dark:text-gray-200">{file.name}</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{formatFileSize(file.size)}</p>
+                    <p className="font-medium text-slate-800">{file.name}</p>
+                    <p className="text-sm text-slate-500">
+                      {formatFileSize(file.size)}
+                    </p>
                   </div>
                 </div>
+
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     removeFile(index);
                   }}
-                  className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                  className="rounded-xl p-2 transition-colors hover:bg-red-50"
                 >
-                  <X className="w-5 h-5 text-red-500" />
+                  <X className="h-5 w-5 text-red-500" />
                 </button>
               </div>
             ))}
           </div>
 
-          <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 flex justify-end">
+          <div className="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-4">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 handleUpload();
               }}
               disabled={isUploading}
-              className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+              className="flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-indigo-700 hover:shadow-md disabled:cursor-not-allowed disabled:bg-indigo-300"
             >
               {isUploading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   İşleniyor...
                 </>
               ) : (
                 <>
-                  <Upload className="w-4 h-4" />
-                  Yükle
+                  <Upload className="h-4 w-4" />
+                  Dosyaları Yükle
                 </>
               )}
             </button>
